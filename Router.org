@@ -1,0 +1,42 @@
+:bowtie:
+:yum:
+
+Some Elixir code:
+
+```elixir
+
+defmodule Affph.Router do
+  use Affph.Web, :router
+
+  pipeline :browser do
+    plug :accepts, ["html"]
+    plug :fetch_session
+    plug :fetch_flash
+    plug :protect_from_forgery
+    plug :put_secure_browser_headers
+    plug Affph.Auth, repo: Affph.Repo
+  end
+
+  pipeline :api do
+    plug :accepts, ["json"]
+  end
+
+  scope "/", Affph do
+    pipe_through :browser
+
+    get "/", PageController, :index
+    resources "/users", UserController, only: [:index, :show, :new, :create]
+    resources "/sessions", SessionController, only: [:new, :create, :delete]
+    get "/watch/:id", WatchController, :show
+  end
+
+  scope "/manage", Affph do
+    pipe_through [:browser, :authenticate_user]
+
+    resources "/videos", VideoController
+    resources "/merchants", MerchantController
+    resources "/affiliates", AffiliateController
+    resources "/products", ProductController
+  end
+end
+```
